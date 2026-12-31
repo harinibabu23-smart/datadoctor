@@ -1,0 +1,25 @@
+order_id,customer_email,country,amount,status,constant_flag,churn,churn_score_leak
+1001,alice@example.com,India,120.50,paid,v1,0,0.02
+1002,bob@example.com, india ,85.00,paid,v1,0,0.05
+1003,carol@example.com,INDIA,210.00,N/A,v1,1,0.96
+1004,dave@example.com,India,95.25,paid,v1,0,0.04
+1005,eve@example.com,USA,140.00,paid,v1,0,0.08
+1006,frank@example.com,usa ,180.75,refunded,v1,1,0.94
+1007,grace@example.com,India,110.00,paid,v1,0,0.03
+1008,heidi@example.com,UK,130.00,unknown,v1,0,0.07
+1009,ivan@example.com,UK,125.00,paid,v1,0,0.06
+1010,judy@example.com,India,150.00,paid,v1,0,0.09
+1011,mallory@example.com,India,9950.00,refunded,v1,1,0.98
+1012,niaj@example.com,USA,160.00,paid,v1,0,0.10
+1013,olivia@example.com,India,142.00,-,v1,0,0.04
+1014,peggy@example.com,uk,135.00,paid,v1,0,0.05
+1015,rupert@example.com,India,118.00,paid,v1,0,0.02
+1016,sybil@example.com,USA,205.00,refunded,v1,1,0.91
+1017,trent@example.com,India,128.00,paid,v1,0,0.03
+1018,victor@example.com,India,invalid_amt,paid,v1,0,0.04
+1019,walter@example.com,India,132.00,paid,v1,0,0.05
+1020,zoe@example.com,USA,148.00,paid,v1,0,0.07
+1001,alice@example.com,India,120.50,paid,v1,0,0.02
+1004,dave@example.com,India,95.25,paid,v1,0,0.04
+1021,sam@example.com,India,122.00,paid,v1,0,0.03
+1022,maya@example.com,USA,175.00,refunded,v1,1,0.95
