@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DataDoctor Report — examples/dirty_sales.csv</title>
+<style>
+  :root { --bg:#070b14; --card:#0f172a; --card2:#0b1220; --line:rgba(148,163,184,.16); --text:#f1f5f9; --muted:#94a3b8; --dim:#64748b; --mono:ui-monospace,Menlo,Consolas,monospace; --sans:system-ui,-apple-system,Segoe UI,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:radial-gradient(ellipse 65% 40% at 15% 0%,rgba(34,211,238,.09),transparent 60%),var(--bg); color:var(--text); font-family:var(--sans); line-height:1.45; }
+  .wrap { max-width:1240px; margin:0 auto; padding:24px 20px 44px; }
+  header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:18px; }
+  .brand { font-size:1.25rem; font-weight:800; letter-spacing:-.02em; } .brand span { color:#22d3ee; }
+  .meta { font-family:var(--mono); font-size:.75rem; color:var(--muted); }
+  .hero { display:grid; grid-template-columns:220px 1fr; gap:18px; align-items:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-bottom:16px; box-shadow:0 12px 30px rgba(0,0,0,.3); }
+  .card h2 { font-size:1rem; margin-bottom:12px; letter-spacing:-.01em; }
+  .gauge { position:relative; width:150px; height:150px; margin:0 auto; }
+  .gauge svg { transform:rotate(-90deg); width:150px; height:150px; }
+  .gauge-txt { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .score { font-family:var(--mono); font-size:2.1rem; font-weight:800; color:#f43f5e; line-height:1; }
+  .grade { font-family:var(--mono); font-size:.74rem; color:var(--muted); margin-top:4px; letter-spacing:.08em; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0 14px; }
+  .kpi { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .kpi-v { font-family:var(--mono); font-size:1.15rem; font-weight:700; } .kpi-l { font-size:.68rem; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .pillars { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .pillar { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+  .pillar-top { display:flex; justify-content:space-between; font-size:.72rem; color:var(--muted); margin-bottom:6px; }
+  .pillar-top strong { font-family:var(--mono); color:var(--text); }
+  .bar-track { height:6px; background:rgba(148,163,184,.14); border-radius:999px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; }
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .fbtn { background:var(--card2); color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:4px 11px; font-family:var(--mono); font-size:.7rem; cursor:pointer; }
+  .fbtn.active { color:#041016; background:#22d3ee; border-color:#22d3ee; font-weight:700; }
+  .issue { background:var(--card2); border:1px solid var(--line); border-left:3px solid #64748b; border-radius:10px; padding:11px 13px; margin-bottom:8px; }
+  .issue[data-sev="CRITICAL"] { border-left-color:#f43f5e; } .issue[data-sev="HIGH"] { border-left-color:#f97316; } .issue[data-sev="MEDIUM"] { border-left-color:#f59e0b; } .issue[data-sev="LOW"] { border-left-color:#22d3ee; }
+  .issue-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+  .sev { font-family:var(--mono); font-size:.64rem; font-weight:700; padding:2px 7px; border-radius:5px; }
+  .sev-CRITICAL { background:rgba(244,63,94,.16); color:#fb7185; } .sev-HIGH { background:rgba(249,115,22,.16); color:#fb923c; } .sev-MEDIUM { background:rgba(245,158,11,.16); color:#fbbf24; } .sev-LOW { background:rgba(34,211,238,.14); color:#22d3ee; }
+  .issue-title { font-weight:650; font-size:.86rem; }
+  .col-pill { margin-left:auto; font-family:var(--mono); font-size:.68rem; color:#a5f3fc; background:rgba(34,211,238,.1); padding:2px 7px; border-radius:5px; }
+  .issue-detail { font-size:.78rem; color:var(--muted); } .issue-fix { font-family:var(--mono); font-size:.72rem; color:#6ee7b7; margin-top:5px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .col-card { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .col-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+  .col-name { font-family:var(--mono); font-weight:700; font-size:.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .type-pill { font-family:var(--mono); font-size:.62rem; color:#22d3ee; background:rgba(34,211,238,.1); border:1px solid rgba(34,211,238,.25); padding:1px 6px; border-radius:999px; }
+  .col-stats { font-size:.7rem; color:var(--dim); margin-bottom:8px; font-family:var(--mono); }
+  .spark { width:100%; height:44px; display:block; }
+  .cat-bars { display:flex; flex-direction:column; gap:4px; }
+  .cat-row { display:grid; grid-template-columns:86px 1fr 28px; align-items:center; gap:6px; font-size:.68rem; }
+  .cat-name { color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cat-track { height:6px; background:rgba(148,163,184,.12); border-radius:999px; overflow:hidden; }
+  .cat-fill { height:100%; background:#10b981; border-radius:999px; }
+  .cat-cnt { font-family:var(--mono); text-align:right; color:var(--dim); }
+  .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  .tag { font-family:var(--mono); font-size:.62rem; padding:2px 6px; border-radius:5px; }
+  .tag-bad { background:rgba(244,63,94,.16); color:#fb7185; } .tag-warn { background:rgba(245,158,11,.15); color:#fbbf24; } .tag-info { background:rgba(56,189,248,.14); color:#38bdf8; }
+  table { width:100%; border-collapse:collapse; font-size:.78rem; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+  th { color:var(--dim); font-size:.68rem; text-transform:uppercase; } .mono { font-family:var(--mono); }
+  details summary { cursor:pointer; font-size:.82rem; color:var(--muted); }
+  pre { margin-top:10px; max-height:280px; overflow:auto; background:#05080f; padding:12px; border-radius:10px; font-family:var(--mono); font-size:.72rem; color:#cbd5e1; }
+  .empty { text-align:center; color:#10b981; padding:18px; font-weight:600; }
+  .muted { color:var(--muted); } .small { font-size:.72rem; }
+  footer { text-align:center; font-size:.72rem; color:var(--dim); margin-top:14px; }
+  @media (max-width:960px) { .hero { grid-template-columns:1fr; } .pillars { grid-template-columns:repeat(2,1fr); } .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Data<span>Doctor</span> Audit Report</div>
+    <div class="meta">examples/dirty_sales.csv · 2.2 ms · zero-dependency engine</div>
+  </header>
+
+  <section class="card hero">
+    <div class="gauge">
+      <svg viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="11"/>
+        <circle cx="65" cy="65" r="54" fill="none" stroke="#f43f5e" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="339.3" stroke-dashoffset="152.3"/>
+      </svg>
+      <div class="gauge-txt">
+        <div class="score">55</div>
+        <div class="grade">GRADE D</div>
+      </div>
+    </div>
+    <div>
+      <p style="font-size:.95rem;color:#e2e8f0;font-weight:500;">Health 55.1/100 (Grade D) across 24 rows × 8 cols — 12 issue(s) found (1 critical, 3 high).</p>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-v">24</div><div class="kpi-l">Rows</div></div>
+        <div class="kpi"><div class="kpi-v">8</div><div class="kpi-l">Columns</div></div>
+        <div class="kpi"><div class="kpi-v">2</div><div class="kpi-l">Duplicates (8.3%)</div></div>
+        <div class="kpi"><div class="kpi-v">12</div><div class="kpi-l">Issues Found</div></div>
+      </div>
+      <div class="pillars"><div class="pillar"><div class="pillar-top"><span>Completeness</span><strong>95.6</strong></div><div class="bar-track"><div class="bar-fill" style="width:95.6%;background:#10b981"></div></div></div><div class="pillar"><div class="pillar-top"><span>Validity</span><strong>74.8</strong></div><div class="bar-track"><div class="bar-fill" style="width:74.8%;background:#f59e0b"></div></div></div><div class="pillar"><div class="pillar-top"><span>Uniqueness</span><strong>76.7</strong></div><div class="bar-track"><div class="bar-fill" style="width:76.7%;background:#f59e0b"></div></div></div><div class="pillar"><div class="pillar-top"><span>Consistency</span><strong>85.0</strong></div><div class="bar-track"><div class="bar-fill" style="width:85.0%;background:#10b981"></div></div></div><div class="pillar"><div class="pillar-top"><span>Privacy & ML Safety</span><strong>70.0</strong></div><div class="bar-track"><div class="bar-fill" style="width:70.0%;background:#f59e0b"></div></div></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Detected Issues (12)</h2>
+    <div class="filters">
+      <button class="fbtn active" onclick="filterIssues('ALL', this)">ALL</button>
+      <button class="fbtn" onclick="filterIssues('CRITICAL', this)">CRITICAL</button>
+      <button class="fbtn" onclick="filterIssues('HIGH', this)">HIGH</button>
+      <button class="fbtn" onclick="filterIssues('MEDIUM', this)">MEDIUM</button>
+      <button class="fbtn" onclick="filterIssues('LOW', this)">LOW</button>
+    </div>
+    <div id="issues"><div class="issue" data-sev="CRITICAL"><div class="issue-head"><span class="sev sev-CRITICAL">CRITICAL</span><span class="issue-title">Possible target leakage: `churn_score_leak` vs `churn` (r = 0.998)</span><span class="col-pill">churn_score_leak</span></div><div class="issue-detail">Near-perfect correlation with the target often signals post-outcome data leaking into features, inflating CV scores falsely.</div><div class="issue-fix">Fix: Verify whether `churn_score_leak` is known at prediction time; drop if derived from `churn`.</div></div><div class="issue" data-sev="HIGH"><div class="issue-head"><span class="sev sev-HIGH">HIGH</span><span class="issue-title">Potential PII detected in `customer_email`: email (24)</span><span class="col-pill">customer_email</span></div><div class="issue-detail">Sharing raw emails, phones, SSNs, IPs, or card numbers risks privacy and compliance breaches.</div><div class="issue-fix">Fix: Hash, mask, or drop `customer_email` before publishing datasets or sending to external APIs.</div></div><div class="issue" data-sev="HIGH"><div class="issue-head"><span class="sev sev-HIGH">HIGH</span><span class="issue-title">5 statistical outlier(s) in `churn_score_leak` (20.8%)</span><span class="col-pill">churn_score_leak</span></div><div class="issue-detail">Flagged by both Tukey IQR (1.5×) and robust MAD z-score (&gt;3.5). Range: [0.02, 0.98] (median 0.05).</div><div class="issue-fix">Fix: Inspect extreme rows in `churn_score_leak` for entry errors before computing means.</div></div><div class="issue" data-sev="HIGH"><div class="issue-head"><span class="sev sev-HIGH">HIGH</span><span class="issue-title">2 duplicate identifier(s) in `order_id`</span><span class="col-pill">order_id</span></div><div class="issue-detail">Primary-key-like column contains repeated values, risking double-counted joins.</div><div class="issue-fix">Fix: Deduplicate or verify grain of `order_id`.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">Inconsistent casing in `country`: (INDIA / India / india), (USA / usa), (UK / uk)</span><span class="col-pill">country</span></div><div class="issue-detail">Mixed casing splits identical categories into separate groups in dashboards &amp; models.</div><div class="issue-fix">Fix: Normalize `country` casing via `datadoctor fix`.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">12.5% missing values in `status`</span><span class="col-pill">status</span></div><div class="issue-detail">3 of 24 rows are blank or sentinel nulls.</div><div class="issue-fix">Fix: Impute median/mode or investigate upstream nulls in `status`.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">3 hidden placeholder null(s) in `status`</span><span class="col-pill">status</span></div><div class="issue-detail">Values like &#x27;N/A&#x27;, &#x27;null&#x27;, &#x27;-&#x27;, or &#x27;unknown&#x27; disguise missing data as real strings.</div><div class="issue-fix">Fix: Run `datadoctor fix` to convert sentinel placeholders into true empty nulls.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">2 exact duplicate row(s) (8.3%)</span><span class="col-pill">dataset</span></div><div class="issue-detail">Duplicate records inflate aggregates, skew averages, and leak across train/test splits.</div><div class="issue-fix">Fix: Run `datadoctor fix &lt;file&gt; -o clean.csv` or `df.drop_duplicates()`.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">Mixed data types in `amount` (inferred float)</span><span class="col-pill">amount</span></div><div class="issue-detail">Found unexpected value type counts: {&#x27;float&#x27;: 23, &#x27;text&#x27;: 1}.</div><div class="issue-fix">Fix: Coerce or clean non-float entries in `amount` before aggregation or training.</div></div><div class="issue" data-sev="MEDIUM"><div class="issue-head"><span class="sev sev-MEDIUM">MEDIUM</span><span class="issue-title">1 statistical outlier(s) in `amount` (4.2%)</span><span class="col-pill">amount</span></div><div class="issue-detail">Flagged by both Tukey IQR (1.5×) and robust MAD z-score (&gt;3.5). Range: [85.0, 9950.0] (median 132.0).</div><div class="issue-fix">Fix: Inspect extreme rows in `amount` for entry errors before computing means.</div></div><div class="issue" data-sev="LOW"><div class="issue-head"><span class="sev sev-LOW">LOW</span><span class="issue-title">Constant column `constant_flag` (zero variance)</span><span class="col-pill">constant_flag</span></div><div class="issue-detail">Every non-null row contains the exact same value `v1`.</div><div class="issue-fix">Fix: Drop `constant_flag` from modeling features (adds zero predictive signal).</div></div><div class="issue" data-sev="LOW"><div class="issue-head"><span class="sev sev-LOW">LOW</span><span class="issue-title">2 value(s) with leading/trailing whitespace in `country`</span><span class="col-pill">country</span></div><div class="issue-detail">Hidden spaces break SQL JOINs, GROUP BY counts, and category matching.</div><div class="issue-fix">Fix: Trim spaces with `datadoctor fix` or `df[&#x27;country&#x27;].str.strip()`.</div></div></div>
+  </section>
+
+  <section class="card"><h2>Correlations &amp; Leakage Check</h2><table><thead><tr><th>Column A</th><th>Column B</th><th>Pearson r</th><th>Pair Type</th></tr></thead><tbody><tr><td><code>churn</code></td><td><code>churn_score_leak</code></td><td class="mono" style="color:#f43f5e">+0.998</td><td>TARGET</td></tr><tr><td><code>amount</code></td><td><code>churn</code></td><td class="mono" style="color:#22d3ee">+0.416</td><td>TARGET</td></tr></tbody></table></section>
+
+  <section class="card">
+    <h2>Column Profiles (8)</h2>
+    <div class="grid"><div class="col-card"><div class="col-top"><span class="col-name">order_id</span><span class="type-pill">integer</span></div><div class="col-stats">0.0% missing · min 1001.0 · med 1010.5 · max 1022.0</div><svg viewBox="0 0 244 42" class="spark" aria-label="Distribution"><rect x="2" y="4" width="16" height="34" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="22" y="4" width="16" height="34" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="42" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="62" y="27" width="16" height="11" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="82" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="102" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="122" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="142" y="27" width="16" height="11" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="162" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="182" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="202" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="222" y="16" width="16" height="22" rx="3" fill="#22d3ee" fill-opacity="0.85"/></svg><div class="tags"></div></div><div class="col-card"><div class="col-top"><span class="col-name">customer_email</span><span class="type-pill">text</span></div><div class="col-stats">0.0% missing · 22 unique (92%)</div><div class="cat-bars"><div class="cat-row"><span class="cat-name">alice@example.com</span><div class="cat-track"><div class="cat-fill" style="width:100%"></div></div><span class="cat-cnt">2</span></div><div class="cat-row"><span class="cat-name">dave@example.com</span><div class="cat-track"><div class="cat-fill" style="width:100%"></div></div><span class="cat-cnt">2</span></div><div class="cat-row"><span class="cat-name">bob@example.com</span><div class="cat-track"><div class="cat-fill" style="width:50%"></div></div><span class="cat-cnt">1</span></div></div><div class="tags"><span class="tag tag-bad">PII: email</span></div></div><div class="col-card"><div class="col-top"><span class="col-name">country</span><span class="type-pill">categorical</span></div><div class="col-stats">0.0% missing · 7 unique (29%)</div><div class="cat-bars"><div class="cat-row"><span class="cat-name">India</span><div class="cat-track"><div class="cat-fill" style="width:100%"></div></div><span class="cat-cnt">13</span></div><div class="cat-row"><span class="cat-name">USA</span><div class="cat-track"><div class="cat-fill" style="width:38%"></div></div><span class="cat-cnt">5</span></div><div class="cat-row"><span class="cat-name">UK</span><div class="cat-track"><div class="cat-fill" style="width:15%"></div></div><span class="cat-cnt">2</span></div></div><div class="tags"><span class="tag tag-warn">case drift</span><span class="tag tag-info">whitespace</span></div></div><div class="col-card"><div class="col-top"><span class="col-name">amount</span><span class="type-pill">float</span></div><div class="col-stats">0.0% missing · min 85.0 · med 132.0 · max 9950.0</div><svg viewBox="0 0 244 42" class="spark" aria-label="Distribution"><rect x="2" y="4" width="16" height="34" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="22" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="42" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="62" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="82" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="102" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="122" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="142" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="162" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="182" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="202" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="222" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/></svg><div class="tags"><span class="tag tag-warn">1 outliers</span></div></div><div class="col-card"><div class="col-top"><span class="col-name">status</span><span class="type-pill">categorical</span></div><div class="col-stats">12.5% missing · 2 unique (10%)</div><div class="cat-bars"><div class="cat-row"><span class="cat-name">paid</span><div class="cat-track"><div class="cat-fill" style="width:100%"></div></div><span class="cat-cnt">17</span></div><div class="cat-row"><span class="cat-name">refunded</span><div class="cat-track"><div class="cat-fill" style="width:23%"></div></div><span class="cat-cnt">4</span></div></div><div class="tags"><span class="tag tag-warn">3 sentinel nulls</span></div></div><div class="col-card"><div class="col-top"><span class="col-name">constant_flag</span><span class="type-pill">categorical</span></div><div class="col-stats">0.0% missing · 1 unique (4%)</div><div class="cat-bars"><div class="cat-row"><span class="cat-name">v1</span><div class="cat-track"><div class="cat-fill" style="width:100%"></div></div><span class="cat-cnt">24</span></div></div><div class="tags"></div></div><div class="col-card"><div class="col-top"><span class="col-name">churn</span><span class="type-pill">integer</span></div><div class="col-stats">0.0% missing · min 0.0 · med 0.0 · max 1.0</div><svg viewBox="0 0 244 42" class="spark" aria-label="Distribution"><rect x="2" y="4" width="16" height="34" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="22" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="42" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="62" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="82" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="102" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="122" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="142" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="162" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="182" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="202" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="222" y="30" width="16" height="8" rx="3" fill="#22d3ee" fill-opacity="0.85"/></svg><div class="tags"></div></div><div class="col-card"><div class="col-top"><span class="col-name">churn_score_leak</span><span class="type-pill">float</span></div><div class="col-stats">0.0% missing · min 0.02 · med 0.05 · max 0.98</div><svg viewBox="0 0 244 42" class="spark" aria-label="Distribution"><rect x="2" y="4" width="16" height="34" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="22" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="42" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="62" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="82" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="102" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="122" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="142" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="162" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="182" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="202" y="35" width="16" height="3" rx="3" fill="#22d3ee" fill-opacity="0.85"/><rect x="222" y="29" width="16" height="9" rx="3" fill="#22d3ee" fill-opacity="0.85"/></svg><div class="tags"><span class="tag tag-warn">5 outliers</span></div></div></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Inspect raw JSON report</summary>
+      <pre>{
+  &quot;source&quot;: &quot;examples/dirty_sales.csv&quot;,
+  &quot;row_count&quot;: 24,
+  &quot;column_count&quot;: 8,
+  &quot;duplicate_rows&quot;: 2,
+  &quot;duplicate_percent&quot;: 8.33,
+  &quot;health_score&quot;: 55.1,
+  &quot;grade&quot;: &quot;D&quot;,
+  &quot;summary&quot;: &quot;Health 55.1/100 (Grade D) across 24 rows \u00d7 8 cols \u2014 12 issue(s) found (1 critical, 3 high).&quot;,
+  &quot;target_column&quot;: &quot;churn&quot;,
+  &quot;category_scores&quot;: {
+    &quot;completeness&quot;: 95.6,
+    &quot;validity&quot;: 74.8,
+    &quot;uniqueness&quot;: 76.7,
+    &quot;consistency&quot;: 85.0,
+    &quot;privacy_ml&quot;: 70.0
+  },
+  &quot;issues&quot;: [
+    {
+      &quot;code&quot;: &quot;DD-TARGET-LEAKAGE&quot;,
+      &quot;severity&quot;: &quot;CRITICAL&quot;,
+      &quot;category&quot;: &quot;privacy_ml&quot;,
+      &quot;column&quot;: &quot;churn_score_leak&quot;,
+      &quot;title&quot;: &quot;Possible target leakage: `churn_score_leak` vs `churn` (r = 0.998)&quot;,
+      &quot;detail&quot;: &quot;Near-perfect correlation with the target often signals post-outcome data leaking into features, inflating CV scores falsely.&quot;,
+      &quot;fix_hint&quot;: &quot;Verify whether `churn_score_leak` is known at prediction time; drop if derived from `churn`.&quot;,
+      &quot;count&quot;: 0,
+      &quot;percent&quot;: 99.8
+    },
+    {
+      &quot;code&quot;: &quot;DD-PII-DETECTED&quot;,
+      &quot;severity&quot;: &quot;HIGH&quot;,
+      &quot;category&quot;: &quot;privacy_ml&quot;,
+      &quot;column&quot;: &quot;customer_email&quot;,
+      &quot;title&quot;: &quot;Potential PII detected in `customer_email`: email (24)&quot;,
+      &quot;detail&quot;: &quot;Sharing raw emails, phones, SSNs, IPs, or card numbers risks privacy and compliance breaches.&quot;,
+      &quot;fix_hint&quot;: &quot;Hash, mask, or drop `customer_email` before publishing datasets or sending to external APIs.&quot;,
+      &quot;count&quot;: 24,
+      &quot;percent&quot;: 0.0
+    },
+    {
+      &quot;code&quot;: &quot;DD-OUTLIERS&quot;,
+      &quot;severity&quot;: &quot;HIGH&quot;,
+      &quot;category&quot;: &quot;validity&quot;,
+      &quot;column&quot;: &quot;churn_score_leak&quot;,
+      &quot;title&quot;: &quot;5 statistical outlier(s) in `churn_score_leak` (20.8%)&quot;,
+      &quot;detail&quot;: &quot;Flagged by both Tukey IQR (1.5\u00d7) and robust MAD z-score (&gt;3.5). Range: [0.02, 0.98] (median 0.05).&quot;,
+      &quot;fix_hint&quot;: &quot;Inspect extreme rows in `churn_score_leak` for entry errors before computing means.&quot;,
+      &quot;count&quot;: 5,
+      &quot;percent&quot;: 20.83
+    },
+    {
+      &quot;code&quot;: &quot;DD-DUP-ID&quot;,
+      &quot;severity&quot;: &quot;HIGH&quot;,
+      &quot;category&quot;: &quot;uniqueness&quot;,
+      &quot;column&quot;: &quot;order_id&quot;,
+      &quot;title&quot;: &quot;2 duplicate identifier(s) in `order_id`&quot;,
+      &quot;detail&quot;: &quot;Primary-key-like column contains repeated values, risking double-counted joins.&quot;,
+      &quot;fix_hint&quot;: &quot;Deduplicate or verify grain of `order_id`.&quot;,
+      &quot;count&quot;: 2,
+      &quot;percent&quot;: 8.33
+    },
+    {
+      &quot;code&quot;: &quot;DD-CASE-DRIFT&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;consistency&quot;,
+      &quot;column&quot;: &quot;country&quot;,
+      &quot;title&quot;: &quot;Inconsistent casing in `country`: (INDIA / India / india), (USA / usa), (UK / uk)&quot;,
+      &quot;detail&quot;: &quot;Mixed casing splits identical categories into separate groups in dashboards &amp; models.&quot;,
+      &quot;fix_hint&quot;: &quot;Normalize `country` casing via `datadoctor fix`.&quot;,
+      &quot;count&quot;: 3,
+      &quot;percent&quot;: 0.0
+    },
+    {
+      &quot;code&quot;: &quot;DD-MISSING&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;completeness&quot;,
+      &quot;column&quot;: &quot;status&quot;,
+      &quot;title&quot;: &quot;12.5% missing values in `status`&quot;,
+      &quot;detail&quot;: &quot;3 of 24 rows are blank or sentinel nulls.&quot;,
+      &quot;fix_hint&quot;: &quot;Impute median/mode or investigate upstream nulls in `status`.&quot;,
+      &quot;count&quot;: 3,
+      &quot;percent&quot;: 12.5
+    },
+    {
+      &quot;code&quot;: &quot;DD-SENTINEL-NULL&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;consistency&quot;,
+      &quot;column&quot;: &quot;status&quot;,
+      &quot;title&quot;: &quot;3 hidden placeholder null(s) in `status`&quot;,
+      &quot;detail&quot;: &quot;Values like &#x27;N/A&#x27;, &#x27;null&#x27;, &#x27;-&#x27;, or &#x27;unknown&#x27; disguise missing data as real strings.&quot;,
+      &quot;fix_hint&quot;: &quot;Run `datadoctor fix` to convert sentinel placeholders into true empty nulls.&quot;,
+      &quot;count&quot;: 3,
+      &quot;percent&quot;: 12.5
+    },
+    {
+      &quot;code&quot;: &quot;DD-DUP-ROWS&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;uniqueness&quot;,
+      &quot;column&quot;: null,
+      &quot;title&quot;: &quot;2 exact duplicate row(s) (8.3%)&quot;,
+      &quot;detail&quot;: &quot;Duplicate records inflate aggregates, skew averages, and leak across train/test splits.&quot;,
+      &quot;fix_hint&quot;: &quot;Run `datadoctor fix &lt;file&gt; -o clean.csv` or `df.drop_duplicates()`.&quot;,
+      &quot;count&quot;: 2,
+      &quot;percent&quot;: 8.33
+    },
+    {
+      &quot;code&quot;: &quot;DD-MIXED-TYPES&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;validity&quot;,
+      &quot;column&quot;: &quot;amount&quot;,
+      &quot;title&quot;: &quot;Mixed data types in `amount` (inferred float)&quot;,
+      &quot;detail&quot;: &quot;Found unexpected value type counts: {&#x27;float&#x27;: 23, &#x27;text&#x27;: 1}.&quot;,
+      &quot;fix_hint&quot;: &quot;Coerce or clean non-float entries in `amount` before aggregation or training.&quot;,
+      &quot;count&quot;: 1,
+      &quot;percent&quot;: 4.17
+    },
+    {
+      &quot;code&quot;: &quot;DD-OUTLIERS&quot;,
+      &quot;severity&quot;: &quot;MEDIUM&quot;,
+      &quot;category&quot;: &quot;validity&quot;,
+      &quot;column&quot;: &quot;amount&quot;,
+      &quot;title&quot;: &quot;1 statistical outlier(s) in `amount` (4.2%)&quot;,
+      &quot;detail&quot;: &quot;Flagged by both Tukey IQR (1.5\u00d7) and robust MAD z-score (&gt;3.5). Range: [85.0, 9950.0] (median 132.0).&quot;,
+      &quot;fix_hint&quot;: &quot;Inspect extreme rows in `amount` for entry errors before computing means.&quot;,
+      &quot;count&quot;: 1,
+      &quot;percent&quot;: 4.17
+    },
+    {
+      &quot;code&quot;: &quot;DD-CONSTANT-COL&quot;,
+      &quot;severity&quot;: &quot;LOW&quot;,
+      &quot;category&quot;: &quot;validity&quot;,
+      &quot;column&quot;: &quot;constant_flag&quot;,
+      &quot;title&quot;: &quot;Constant column `constant_flag` (zero variance)&quot;,
+      &quot;detail&quot;: &quot;Every non-null row contains the exact same value `v1`.&quot;,
+      &quot;fix_hint&quot;: &quot;Drop `constant_flag` from modeling features (adds zero predictive signal).&quot;,
+      &quot;count&quot;: 24,
+      &quot;percent&quot;: 0.0
+    },
+    {
+      &quot;code&quot;: &quot;DD-WHITESPACE&quot;,
+      &quot;severity&quot;: &quot;LOW&quot;,
+      &quot;category&quot;: &quot;consistency&quot;,
+      &quot;column&quot;: &quot;country&quot;,
+      &quot;title&quot;: &quot;2 value(s) with leading/trailing whitespace in `country`&quot;,
+      &quot;detail&quot;: &quot;Hidden spaces break SQL JOINs, GROUP BY counts, and category matching.&quot;,
+      &quot;fix_hint&quot;: &quot;Trim spaces with `datadoctor fix` or `df[&#x27;country&#x27;].str.strip()`.&quot;,
+      &quot;count&quot;: 2,
+      &quot;percent&quot;: 8.33
+    }
+  ],
+  &quot;columns&quot;: [
+    {
+      &quot;name&quot;: &quot;order_id&quot;,
+      &quot;inferred_type&quot;: &quot;integer&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 22,
+      &quot;unique_percent&quot;: 91.67,
+      &quot;sample_values&quot;: [
+        &quot;1001&quot;,
+        &quot;1002&quot;,
+        &quot;1003&quot;,
+        &quot;1004&quot;
+      ],
+      &quot;numeric_stats&quot;: {
+        &quot;min&quot;: 1001.0,
+        &quot;q1&quot;: 1004.0,
+        &quot;median&quot;: 1010.5,
+        &quot;mean&quot;: 1010.75,
+        &quot;q3&quot;: 1016.0,
+        &quot;max&quot;: 1022.0,
+        &quot;std&quot;: 6.5781
+      },
+      &quot;top_values&quot;: [
+        [
+          &quot;1001&quot;,
+          2
+        ],
+        [
+          &quot;1004&quot;,
+          2
+        ],
+        [
+          &quot;1002&quot;,
+          1
+        ],
+        [
+          &quot;1003&quot;,
+          1
+        ],
+        [
+          &quot;1005&quot;,
+          1
+        ]
+      ],
+      &quot;histogram&quot;: [
+        3,
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;customer_email&quot;,
+      &quot;inferred_type&quot;: &quot;text&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 22,
+      &quot;unique_percent&quot;: 91.67,
+      &quot;sample_values&quot;: [
+        &quot;alice@example.com&quot;,
+        &quot;bob@example.com&quot;,
+        &quot;carol@example.com&quot;,
+        &quot;dave@example.com&quot;
+      ],
+      &quot;numeric_stats&quot;: null,
+      &quot;top_values&quot;: [
+        [
+          &quot;alice@example.com&quot;,
+          2
+        ],
+        [
+          &quot;dave@example.com&quot;,
+          2
+        ],
+        [
+          &quot;bob@example.com&quot;,
+          1
+        ],
+        [
+          &quot;carol@example.com&quot;,
+          1
+        ],
+        [
+          &quot;eve@example.com&quot;,
+          1
+        ]
+      ],
+      &quot;histogram&quot;: [],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {
+        &quot;email&quot;: 24
+      },
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;country&quot;,
+      &quot;inferred_type&quot;: &quot;categorical&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 7,
+      &quot;unique_percent&quot;: 29.17,
+      &quot;sample_values&quot;: [
+        &quot;India&quot;,
+        &quot;india&quot;,
+        &quot;INDIA&quot;,
+        &quot;USA&quot;
+      ],
+      &quot;numeric_stats&quot;: null,
+      &quot;top_values&quot;: [
+        [
+          &quot;India&quot;,
+          13
+        ],
+        [
+          &quot;USA&quot;,
+          5
+        ],
+        [
+          &quot;UK&quot;,
+          2
+        ],
+        [
+          &quot;india&quot;,
+          1
+        ],
+        [
+          &quot;INDIA&quot;,
+          1
+        ]
+      ],
+      &quot;histogram&quot;: [],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 2,
+      &quot;case_variants&quot;: [
+        [
+          &quot;INDIA&quot;,
+          &quot;India&quot;,
+          &quot;india&quot;
+        ],
+        [
+          &quot;USA&quot;,
+          &quot;usa&quot;
+        ],
+        [
+          &quot;UK&quot;,
+          &quot;uk&quot;
+        ]
+      ],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;amount&quot;,
+      &quot;inferred_type&quot;: &quot;float&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 22,
+      &quot;unique_percent&quot;: 91.67,
+      &quot;sample_values&quot;: [
+        &quot;120.50&quot;,
+        &quot;85.00&quot;,
+        &quot;210.00&quot;,
+        &quot;95.25&quot;
+      ],
+      &quot;numeric_stats&quot;: {
+        &quot;min&quot;: 85.0,
+        &quot;q1&quot;: 120.5,
+        &quot;median&quot;: 132.0,
+        &quot;mean&quot;: 564.2283,
+        &quot;q3&quot;: 150.0,
+        &quot;max&quot;: 9950.0,
+        &quot;std&quot;: 2001.2978
+      },
+      &quot;top_values&quot;: [
+        [
+          &quot;120.50&quot;,
+          2
+        ],
+        [
+          &quot;95.25&quot;,
+          2
+        ],
+        [
+          &quot;85.00&quot;,
+          1
+        ],
+        [
+          &quot;210.00&quot;,
+          1
+        ],
+        [
+          &quot;140.00&quot;,
+          1
+        ]
+      ],
+      &quot;histogram&quot;: [
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      &quot;outlier_count&quot;: 1,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {
+        &quot;float&quot;: 23,
+        &quot;text&quot;: 1
+      }
+    },
+    {
+      &quot;name&quot;: &quot;status&quot;,
+      &quot;inferred_type&quot;: &quot;categorical&quot;,
+      &quot;non_null_count&quot;: 21,
+      &quot;missing_count&quot;: 3,
+      &quot;missing_percent&quot;: 12.5,
+      &quot;sentinel_null_count&quot;: 3,
+      &quot;unique_count&quot;: 2,
+      &quot;unique_percent&quot;: 9.52,
+      &quot;sample_values&quot;: [
+        &quot;paid&quot;,
+        &quot;refunded&quot;
+      ],
+      &quot;numeric_stats&quot;: null,
+      &quot;top_values&quot;: [
+        [
+          &quot;paid&quot;,
+          17
+        ],
+        [
+          &quot;refunded&quot;,
+          4
+        ]
+      ],
+      &quot;histogram&quot;: [],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;constant_flag&quot;,
+      &quot;inferred_type&quot;: &quot;categorical&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 1,
+      &quot;unique_percent&quot;: 4.17,
+      &quot;sample_values&quot;: [
+        &quot;v1&quot;
+      ],
+      &quot;numeric_stats&quot;: null,
+      &quot;top_values&quot;: [
+        [
+          &quot;v1&quot;,
+          24
+        ]
+      ],
+      &quot;histogram&quot;: [],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;churn&quot;,
+      &quot;inferred_type&quot;: &quot;integer&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 2,
+      &quot;unique_percent&quot;: 8.33,
+      &quot;sample_values&quot;: [
+        &quot;0&quot;,
+        &quot;1&quot;
+      ],
+      &quot;numeric_stats&quot;: {
+        &quot;min&quot;: 0.0,
+        &quot;q1&quot;: 0.0,
+        &quot;median&quot;: 0.0,
+        &quot;mean&quot;: 0.2083,
+        &quot;q3&quot;: 0.0,
+        &quot;max&quot;: 1.0,
+        &quot;std&quot;: 0.4061
+      },
+      &quot;top_values&quot;: [
+        [
+          &quot;0&quot;,
+          19
+        ],
+        [
+          &quot;1&quot;,
+          5
+        ]
+      ],
+      &quot;histogram&quot;: [
+        19,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ],
+      &quot;outlier_count&quot;: 0,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    },
+    {
+      &quot;name&quot;: &quot;churn_score_leak&quot;,
+      &quot;inferred_type&quot;: &quot;float&quot;,
+      &quot;non_null_count&quot;: 24,
+      &quot;missing_count&quot;: 0,
+      &quot;missing_percent&quot;: 0.0,
+      &quot;sentinel_null_count&quot;: 0,
+      &quot;unique_count&quot;: 14,
+      &quot;unique_percent&quot;: 58.33,
+      &quot;sample_values&quot;: [
+        &quot;0.02&quot;,
+        &quot;0.05&quot;,
+        &quot;0.96&quot;,
+        &quot;0.04&quot;
+      ],
+      &quot;numeric_stats&quot;: {
+        &quot;min&quot;: 0.02,
+        &quot;q1&quot;: 0.03,
+        &quot;median&quot;: 0.05,
+        &quot;mean&quot;: 0.2362,
+        &quot;q3&quot;: 0.09,
+        &quot;max&quot;: 0.98,
+        &quot;std&quot;: 0.3659
+      },
+      &quot;top_values&quot;: [
+        [
+          &quot;0.04&quot;,
+          4
+        ],
+        [
+          &quot;0.02&quot;,
+          3
+        ],
+        [
+          &quot;0.05&quot;,
+          3
+        ],
+        [
+          &quot;0.03&quot;,
+          3
+        ],
+        [
+          &quot;0.07&quot;,
+          2
+        ]
+      ],
+      &quot;histogram&quot;: [
+        18,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ],
+      &quot;outlier_count&quot;: 5,
+      &quot;whitespace_count&quot;: 0,
+      &quot;case_variants&quot;: [],
+      &quot;pii_hits&quot;: {},
+      &quot;mixed_types&quot;: {}
+    }
+  ],
+  &quot;correlations&quot;: [
+    {
+      &quot;col_a&quot;: &quot;churn&quot;,
+      &quot;col_b&quot;: &quot;churn_score_leak&quot;,
+      &quot;r&quot;: 0.998,
+      &quot;abs_r&quot;: 0.998,
+      &quot;target_pair&quot;: true
+    },
+    {
+      &quot;col_a&quot;: &quot;amount&quot;,
+      &quot;col_b&quot;: &quot;churn&quot;,
+      &quot;r&quot;: 0.4161,
+      &quot;abs_r&quot;: 0.4161,
+      &quot;target_pair&quot;: true
+    }
+  ],
+  &quot;duration_ms&quot;: 2.25
+}</pre>
+    </details>
+  </section>
+
+  <footer>Generated by <strong>DataDoctor</strong> · github.com/harinibabu23-smart/datadoctor</footer>
+</div>
+<script>
+function filterIssues(sev, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.issue').forEach(el => {
+    el.style.display = (sev === 'ALL' || el.dataset.sev === sev) ? 'block' : 'none';
+  });
+}
+</script>
+</body>
+</html>
